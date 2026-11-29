@@ -43,6 +43,7 @@ class PainelProfessorScreen extends StatelessWidget {
 
     return [
       Text('Olá, ${usuario.nome.split(' ').first}',
+          key: const Key('painel-saudacao'),
           style: const TextStyle(fontSize: 13, color: AppColors.inkMuted)),
       const SizedBox(height: 14),
       GradeIndicadores(

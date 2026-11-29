@@ -75,6 +75,7 @@ class BoasVindasScreen extends StatelessWidget {
                   for (final perfil in Perfil.values) _linhaPerfil(perfil),
                   const SizedBox(height: 20),
                   ElevatedButton(
+                    key: const Key('botao-comecar'),
                     onPressed: () => Navigator.of(context).push(
                       MaterialPageRoute(builder: (_) => const LoginScreen()),
                     ),

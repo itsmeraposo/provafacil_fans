@@ -308,6 +308,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     ),
                     const SizedBox(height: 16),
                     TextFormField(
+                      key: const Key('campo-email'),
                       controller: _emailController,
                       decoration: const InputDecoration(labelText: 'E-mail'),
                       keyboardType: TextInputType.emailAddress,
@@ -315,6 +316,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     ),
                     const SizedBox(height: 12),
                     TextFormField(
+                      key: const Key('campo-senha'),
                       controller: _senhaController,
                       decoration: const InputDecoration(labelText: 'Senha'),
                       obscureText: true,
@@ -336,6 +338,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     if (_erro != null) ...[
                       const SizedBox(height: 4),
                       Text(_erro!,
+                          key: const Key('erro-login'),
                           style: const TextStyle(
                               color: AppColors.claret, fontSize: 12.5)),
                       if (_emailNaoVerificado)
@@ -354,6 +357,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     ),
                     const SizedBox(height: 8),
                     ElevatedButton(
+                      key: const Key('botao-entrar'),
                       onPressed: _carregando ? null : _entrar,
                       child: _carregando
                           ? const SizedBox(

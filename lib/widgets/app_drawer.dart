@@ -210,6 +210,7 @@ class AppDrawer extends StatelessWidget {
         color: ativo ? cor.withOpacity(0.10) : Colors.transparent,
         borderRadius: BorderRadius.circular(8),
         child: ListTile(
+          key: Key('menu-${item.rotulo}'),
           dense: true,
           shape:
               RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),

@@ -1,10 +1,10 @@
-import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../api.dart';
-import '../config.dart';
 import '../notificacoes.dart';
+import '../regras_upload.dart';
+import '../seletor_arquivo.dart';
 import '../theme.dart';
 import '../widgets/app_drawer.dart';
 import '../widgets/common.dart';
@@ -27,49 +27,20 @@ class EnviarDocumentoScreen extends StatefulWidget {
 }
 
 class _EnviarDocumentoScreenState extends State<EnviarDocumentoScreen> {
-  static const List<String> _extensoes = ['pdf', 'png', 'jpg', 'jpeg'];
-
-  PlatformFile? _arquivo;
+  ArquivoEscolhido? _arquivo;
   String? _erroArquivo; // validação do arquivo (antes de enviar)
   String? _erroEnvio; // resposta de erro da API (401, 403, ...)
   bool _enviando = false;
   double? _progresso; // 0 a 1 enquanto envia
   Map<String, dynamic>? _resultado;
 
-  String _extensao(String nome) {
-    final ponto = nome.lastIndexOf('.');
-    return ponto < 0 ? '' : nome.substring(ponto + 1).toLowerCase();
-  }
-
-  String _mimeDe(String extensao) {
-    switch (extensao) {
-      case 'pdf':
-        return 'application/pdf';
-      case 'png':
-        return 'image/png';
-      default:
-        return 'image/jpeg';
-    }
-  }
-
-  String _tamanho(int bytes) {
-    if (bytes < 1024) return '$bytes B';
-    if (bytes < 1024 * 1024) {
-      return '${(bytes / 1024).toStringAsFixed(1).replaceAll('.', ',')} KB';
-    }
-    final mb = (bytes / (1024 * 1024)).toStringAsFixed(2).replaceAll('.', ',');
-    return '$mb MB';
-  }
-
   /// Item 08: formato e tamanho do arquivo. Devolve `null` se está tudo certo.
-  String? _validar(PlatformFile arquivo) {
-    if (!_extensoes.contains(_extensao(arquivo.name))) {
-      return 'Formato não aceito. Escolha um arquivo PDF, PNG ou JPG.';
-    }
-    if (arquivo.size > limiteUploadBytes) {
-      return 'O arquivo tem ${_tamanho(arquivo.size)}, e o limite é '
-          '${_tamanho(limiteUploadBytes)}. Escolha um arquivo menor.';
-    }
+  String? _validar(ArquivoEscolhido arquivo) {
+    final erro = validarArquivoParaUpload(
+      nome: arquivo.nome,
+      tamanhoBytes: arquivo.tamanho,
+    );
+    if (erro != null) return erro;
     if (arquivo.bytes == null) {
       return 'Não foi possível ler o arquivo. Tente escolher de novo.';
     }
@@ -79,13 +50,8 @@ class _EnviarDocumentoScreenState extends State<EnviarDocumentoScreen> {
   /// Item 06: seletor de arquivos do aparelho (PDF, PNG ou JPG).
   Future<void> _selecionar() async {
     try {
-      final resultado = await FilePicker.platform.pickFiles(
-        type: FileType.custom,
-        allowedExtensions: _extensoes,
-        withData: true,
-      );
-      if (resultado == null || resultado.files.isEmpty) return; // cancelou
-      final arquivo = resultado.files.single;
+      final arquivo = await seletorArquivo.escolher();
+      if (arquivo == null) return; // cancelou
       if (!mounted) return;
       setState(() {
         _arquivo = arquivo;
@@ -139,7 +105,7 @@ class _EnviarDocumentoScreenState extends State<EnviarDocumentoScreen> {
       _resultado = null;
     });
 
-    final extensao = _extensao(arquivo.name);
+    final extensao = extensaoDoArquivo(arquivo.nome);
     final caminho = extensao == 'pdf'
         ? '/api/questoes/extrair-pdf'
         : '/api/questoes/extrair-imagem';
@@ -149,8 +115,8 @@ class _EnviarDocumentoScreenState extends State<EnviarDocumentoScreen> {
         caminho,
         campo: 'arquivo',
         bytes: arquivo.bytes!,
-        nomeArquivo: arquivo.name,
-        mime: _mimeDe(extensao),
+        nomeArquivo: arquivo.nome,
+        mime: tipoMimeDaExtensao(extensao),
         aoProgredir: (enviados, total) {
           if (!mounted || total <= 0) return;
           setState(() => _progresso = enviados / total);
@@ -163,10 +129,10 @@ class _EnviarDocumentoScreenState extends State<EnviarDocumentoScreen> {
         _progresso = 1;
         _resultado = resposta;
       });
-      mostrarMensagem(context, 'Documento enviado com sucesso.');
+      mostrarMensagem(context, mensagemParaStatusHttp(200));
       await Notificacoes.mostrar(
         'Documento enviado',
-        '"${arquivo.name}" foi enviado com sucesso.',
+        '"${arquivo.nome}" foi enviado com sucesso.',
       );
     } on ApiException catch (erro) {
       if (!mounted) return;
@@ -186,17 +152,8 @@ class _EnviarDocumentoScreenState extends State<EnviarDocumentoScreen> {
   }
 
   /// Item 11: cada código da API vira uma mensagem clara para o usuário.
-  String _mensagemDoErro(ApiException erro) {
-    switch (erro.status) {
-      case 401:
-        return 'Sessão inválida ou expirada (401). Entre novamente.';
-      case 403:
-        return 'Seu perfil não tem permissão para enviar documentos (403). '
-            '${erro.mensagem}';
-      default:
-        return erro.mensagem;
-    }
-  }
+  String _mensagemDoErro(ApiException erro) =>
+      mensagemParaStatusHttp(erro.status, mensagemServidor: erro.mensagem);
 
   @override
   Widget build(BuildContext context) {
@@ -216,16 +173,20 @@ class _EnviarDocumentoScreenState extends State<EnviarDocumentoScreen> {
               ),
               const SizedBox(height: 14),
               OutlinedButton.icon(
+                key: const Key('botao-selecionar-arquivo'),
                 onPressed: _enviando ? null : _selecionar,
                 icon: const Icon(Icons.attach_file),
                 label: const Text('Selecionar arquivo'),
               ),
               const SizedBox(height: 14),
               if (_arquivo != null) _cartaoArquivo(_arquivo!),
-              if (_erroArquivo != null) BannerErro(texto: _erroArquivo!),
+              if (_erroArquivo != null)
+                BannerErro(key: const Key('erro-arquivo'), texto: _erroArquivo!),
               if (_enviando) _blocoProgresso(),
-              if (_erroEnvio != null) BannerErro(texto: _erroEnvio!),
+              if (_erroEnvio != null)
+                BannerErro(key: const Key('erro-envio'), texto: _erroEnvio!),
               FilledButton.icon(
+                key: const Key('botao-enviar-documento'),
                 onPressed: _enviando ? null : _enviar,
                 icon: const Icon(Icons.cloud_upload_outlined),
                 label: const Text('Enviar documento'),
@@ -242,9 +203,10 @@ class _EnviarDocumentoScreenState extends State<EnviarDocumentoScreen> {
   }
 
   /// Item 07: nome e tamanho do arquivo escolhido, antes do envio.
-  Widget _cartaoArquivo(PlatformFile arquivo) {
-    final extensao = _extensao(arquivo.name);
+  Widget _cartaoArquivo(ArquivoEscolhido arquivo) {
+    final extensao = extensaoDoArquivo(arquivo.nome);
     return Container(
+      key: const Key('cartao-arquivo'),
       margin: const EdgeInsets.only(bottom: 14),
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
@@ -266,13 +228,13 @@ class _EnviarDocumentoScreenState extends State<EnviarDocumentoScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  arquivo.name,
+                  arquivo.nome,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(fontWeight: FontWeight.w600),
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  'Tamanho: ${_tamanho(arquivo.size)}'
+                  'Tamanho: ${formatarTamanho(arquivo.tamanho)}'
                   '  ·  Formato: ${extensao.toUpperCase()}',
                   style: const TextStyle(
                       color: AppColors.inkMuted, fontSize: 12.5),
@@ -317,6 +279,7 @@ class _EnviarDocumentoScreenState extends State<EnviarDocumentoScreen> {
     final texto = (resultado['texto'] ?? '').toString().trim();
     final paginas = resultado['paginas'];
     return Container(
+      key: const Key('resultado-envio'),
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
         color: AppColors.mossSoft,
