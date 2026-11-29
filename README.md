@@ -1,118 +1,117 @@
-# ProvaFácil FANS — App Flutter (Etapa 2)
+# ProvaFácil FANS
 
-Aplicativo em **Flutter/Dart** para montar, revisar e imprimir provas da
-Faculdade de Nova Serrana. Funciona no **Android** e no **navegador (web)** e
-conversa por **HTTP** com uma API Node/Express que grava em um banco real
-(**Cloud Firestore**).
+Trabalho Final de Conclusão — Desenvolvimento de Aplicações Móveis e Distribuídas (Flutter)
 
-- **Servidor publicado:** https://prova-facil-fans.vercel.app
-- **Repositório do servidor:** https://github.com/joaopcordeirons/ProvaFacilFANS
+**Autores:** Pedro Afonso Dias Raposo e João Pedro Cordeiro de Oliveira
 
-## Perfis de acesso
+Aplicativo em **Flutter/Dart** para montar, revisar e imprimir provas da Faculdade
+de Nova Serrana (FANS). Funciona no **Android** e no **navegador (web)** e conversa
+por **HTTP** com uma API Node/Express, que grava em um banco real (**Cloud Firestore**).
+
+- **API publicada:** https://prova-facil-fans.vercel.app
+- **Repositório da API:** https://github.com/joaopcordeirons/ProvaFacilFANS
+
+## Tema e objetivo
+
+O ProvaFácil organiza o caminho de uma prova dentro da faculdade, entre três perfis:
 
 | Perfil | O que faz |
 | --- | --- |
-| **Professor** | Cria questões e monta provas |
-| **Direção** | Revisa e aprova/reprova as provas |
-| **Repografia** | Imprime as provas aprovadas |
+| **Professor** | Cadastra questões no banco de questões, monta a prova e a envia para revisão |
+| **Direção** | Revisa as provas enviadas e as aprova, reprova ou deixa em análise |
+| **Repografia** | Baixa as provas aprovadas e marca quando já foram impressas |
 
-## Como entrar
+O objetivo é trocar o vai e vem de arquivos soltos por um fluxo único, em que cada
+prova tem um status (rascunho, em revisão, aprovada, reprovada) e cada perfil só vê
+e faz o que lhe cabe.
 
-O login está **ligado**: o app pede **e-mail**, **senha** e o **perfil** e chama
-`POST /api/auth/login`, que devolve um token (JWT).
+### O que o arquivo enviado representa
 
-**Contas de teste:**
+O professor costuma ter as questões em documentos prontos: uma prova antiga em PDF, ou
+uma foto ou digitalização de uma folha. Na tela **Enviar documento**, ele escolhe um
+**PDF, PNG ou JPG** (até 4 MB) e envia para a API. O servidor lê o PDF, ou faz o
+reconhecimento de texto (OCR) da imagem, e **devolve o texto encontrado**, que aparece
+na tela e pode ser copiado para o cadastro de questões. Ou seja, o arquivo enviado
+representa o material de origem das questões do banco.
 
-| Perfil | E-mail | Senha |
-| --- | --- | --- |
-| Professor | `testelogin@uorak.com` | `Senha@2026` |
-| Direção | `testedirecao@uorak.com` | `Senha@2026` |
-| Repografia | `testerepo@uorak.com` | `Senha@2026` |
+## Funcionalidades
 
-Também é possível criar uma conta pela opção de cadastro (senha com no mínimo
-10 caracteres, com maiúscula, minúscula, número e caractere especial). Os
-perfis **Direção** e **Repografia** exigem um código de convite fornecido pela
-instituição.
+- **Login** com e-mail, senha e perfil; a API devolve um token de acesso (JWT).
+- **Cadastro** de conta (Direção e Repografia exigem um código de convite) com
+  confirmação por e-mail, e **recuperação de senha**.
+- **Perfil**: editar dados, alterar a senha e excluir a conta.
+- **Banco de questões**: consultar, cadastrar, editar e excluir.
+- **Montagem de prova** em dois passos (escolher questões e revisar o cabeçalho), com
+  rascunho, envio para a Direção e geração de **PDF** e **DOCX**.
+- **Revisão pela Direção** (aprovar, reprovar ou deixar em análise, com comentário).
+- **Impressão pela Repografia** (abrir o PDF e marcar como impressa).
+- **Envio de documento** (PDF, PNG ou JPG) com validação, barra de progresso e
+  notificação local ao concluir.
+- **Uso com a conexão instável**: faixa de aviso, cópia local das listas, questões
+  cadastradas sem internet que são enviadas depois, e rascunho de prova guardado no
+  aparelho.
+- Opção de **texto grande**.
 
-Modo sem login (opcional, só para desenvolvimento): com `loginAtivo = false` em
-`lib/config.dart`, o app chama `POST /api/auth/entrada-direta` com uma chave de
-teste (`semLoginChave`). O servidor só aceita essa rota com `SEM_LOGIN=true` e a
-mesma chave em `SEM_LOGIN_CHAVE`.
-
-## Etapa 3 — Entrega de documentos
-
-Nesta etapa o app ganhou login com token guardado de forma segura e a tela
-**Enviar documento** (menu lateral, nos três perfis): o usuário escolhe um PDF,
-PNG ou JPG, confere nome e tamanho e envia para o servidor por
-`POST multipart/form-data`. O servidor lê o documento (texto do PDF ou OCR da
-imagem) e devolve o texto, que aparece na tela. Ao receber a resposta 200, o
-app mostra uma notificação local.
-
-Fluxo: login → token guardado → **Enviar documento** → selecionar arquivo →
-conferir nome e tamanho → enviar (com barra de progresso) → notificação.
+## Requisitos do trabalho × onde estão
 
 | Nº | Requisito | Onde está |
 | --- | --- | --- |
-| 01 | Tela de login | `lib/screens/login_screen.dart` (campos E-mail, Senha e perfil) |
-| 02 | Autenticação por token | `lib/app_state.dart` L300 (`entrar`, chama `POST /api/auth/login`); o token vem no corpo da resposta e é lido em `lib/api.dart` |
-| 03 | Armazenamento do token | `lib/armazenamento_token.dart` (`flutter_secure_storage`: Keystore no Android, WebCrypto no navegador); gravado em `lib/api.dart` L100, restaurado em L71 e apagado em L63 |
-| 04 | Requisições autenticadas | `lib/api.dart` (`Authorization: Bearer <token>` em toda requisição e no upload, L234) |
-| 05 | Controle de acesso | Menu por perfil em `lib/widgets/app_drawer.dart`; o servidor responde 401 sem sessão e 403 para a Repografia em `/api/questoes`; ao abrir o app, a sessão guardada é conferida em `GET /api/auth/me` (`lib/app_state.dart` L319, `lib/main.dart` L118) |
-| 06 | Seleção de arquivos | `lib/screens/enviar_documento_screen.dart` L82 (`file_picker`, só PDF, PNG e JPG) |
-| 07 | Informações do arquivo | `lib/screens/enviar_documento_screen.dart` L245 (nome, tamanho e formato antes do envio) |
-| 08 | Validação | `lib/screens/enviar_documento_screen.dart` L65 (sem arquivo, formato inválido ou acima de 4 MB, que é `limiteUploadBytes` em `lib/config.dart`) |
-| 09 | Upload para a API | `lib/api.dart` L208 (`enviarArquivo`, `POST multipart/form-data` com Dio) para `/api/questoes/extrair-pdf` ou `/api/questoes/extrair-imagem` |
-| 10 | Progresso do upload | `lib/api.dart` L230 (`onSendProgress`) e `lib/screens/enviar_documento_screen.dart` L294 (barra com porcentagem) |
-| 11 | Respostas 200, 401 e 403 | `lib/api.dart` L158 (`_erroDeDados`) e `lib/screens/enviar_documento_screen.dart` L189: 200 mostra o texto lido, 401 leva ao login, 403 mostra "sem permissão" |
-| 12 | Notificação local | `lib/notificacoes.dart` (+ `notificacoes_io.dart` com `flutter_local_notifications` no Android e `notificacoes_web.dart` no navegador), chamada em `lib/screens/enviar_documento_screen.dart` L167 depois do 200 |
-| 13 | Logout | `lib/app_state.dart` L441 (`sair`: chama `POST /api/auth/logout`, limpa a sessão e apaga o token do armazenamento seguro) |
+| 01 | Tela de login | `lib/screens/login_screen.dart` |
+| 02 | Autenticação por token | `entrar()` em `lib/app_state.dart`; `POST /api/auth/login` |
+| 03 | Armazenamento do token | `lib/armazenamento_token.dart` (`flutter_secure_storage`) |
+| 04 | Requisições autenticadas | `lib/api.dart` (`Authorization: Bearer <token>`) |
+| 05 | Controle de acesso | `lib/widgets/app_drawer.dart` (menu por perfil) e regras de perfil na API |
+| 06 | Seleção de arquivos | `lib/seletor_arquivo.dart` (`file_picker`: PDF, PNG e JPG) |
+| 07 | Informações do arquivo | `lib/screens/enviar_documento_screen.dart` |
+| 08 | Validação | `lib/regras_upload.dart` (formato, arquivo vazio e limite de 4 MB) |
+| 09 | Upload para a API | `enviarArquivo()` em `lib/api.dart` (`POST multipart/form-data`, Dio) |
+| 10 | Progresso do upload | `onSendProgress` em `lib/api.dart` e barra na tela de envio |
+| 11 | Tratamento de respostas | `_erroDeDados()` em `lib/api.dart` e `mensagemParaStatusHttp()` em `lib/regras_upload.dart` (200, 401, 403 e outros) |
+| 12 | Notificação local | `lib/notificacoes.dart` (+ `_io` e `_web`) |
+| 13 | Logout | `sair()` em `lib/app_state.dart` |
 
-Observações:
+## Tecnologias e versões
 
-- O endpoint de upload já existia no servidor (`ProvaFacilFANS`): as rotas de
-  extração de PDF e de imagem recebem o arquivo no campo `arquivo` e exigem o
-  token. O arquivo é processado em memória e não fica guardado.
-- O limite de 4 MB existe porque a Vercel limita o corpo das requisições a
-  cerca de 4,5 MB.
-- O 401 só aparece quando a sessão expira (o token vale 12 horas), então é
-  tratado no código, mas difícil de provocar numa demonstração. O 403 é fácil:
-  entre com a conta de Repografia e tente enviar um documento.
-- Notificações: no Android 13 ou mais novo o app pede permissão na primeira
-  vez; no navegador, o navegador pede para permitir notificações. Se a
-  permissão for negada, o app só mostra o aviso na tela.
-- No navegador, o armazenamento seguro exige HTTPS (ou `localhost`).
-
-## Requisitos da prova × onde estão no app
-
-| Requisito | Como foi atendido |
+| Item | Versão |
 | --- | --- |
-| Multiplataforma (Android e web) | Mesmo código roda nas duas; a sessão usa `Authorization: Bearer` (funciona no navegador) e o download de DOCX tem caminho próprio para web (`lib/arquivos_salvar_web.dart`) |
-| Flutter e Dart | Todo o app em Dart |
-| Comunicação HTTP | `lib/api.dart` (pacote `http`) fala com a API REST |
-| Acesso a banco de dados | API Node/Express + **Cloud Firestore** (nada de dados fixos no código) |
-| Persistência | Questões, provas e usuários ficam no Firestore; continuam lá depois de fechar e abrir o app. Também há persistência **local** com `SharedPreferences` (`lib/preferencias.dart`): a opção "Texto grande" (menu lateral) uma **cópia da última lista de questões**, usada quando o servidor ou a internet falham (aparece um aviso de "sem conexão"), o **uso sem conexão**, sempre sinalizado por uma faixa vermelha "SEM CONEXÃO COM O SERVIDOR" no topo de todas as telas (se a internet cair com o app aberto, ele continua com os dados guardados no aparelho; no modo sem login, o perfil que já entrou antes abre o painel mesmo sem internet) e o **cadastro de questão sem conexão**: a questão é guardada no aparelho (marcada como "Pendente de envio") e enviada ao servidor automaticamente quando a conexão volta |
-| Consulta | Banco de questões e painéis listam dados com `GET /api/questoes` e `GET /api/provas` |
-| Cadastro | Nova questão (`POST /api/questoes`), cadastro de conta e montagem/envio de provas |
-| Atualização da interface | Depois de cadastrar, editar, excluir ou revisar, as telas recarregam os dados do servidor |
-| Validação dos campos | Formulários de questão, cadastro, perfil e login impedem o envio de dados inválidos (`lib/validators.dart`) |
-| Tratamento de erros | Falha de conexão, tempo esgotado e erros da API viram mensagens na tela (`ApiException` em `lib/api.dart`) |
+| Flutter | 3.47.1 (canal stable) |
+| Dart | 3.13.1 |
 
-## Como executar
+Pacotes do app (`pubspec.yaml`; as versões exatas ficam no `pubspec.lock`):
+
+| Pacote | Uso | Restrição | Versão usada |
+| --- | --- | --- | --- |
+| `http` | Requisições HTTP em geral | ^1.2.2 | ver `pubspec.lock` |
+| `dio` | Upload multipart com progresso | ^5.8.0 | 5.11.1 |
+| `file_picker` | Seletor de arquivos | ^10.0.0 | 10.3.10 |
+| `flutter_secure_storage` | Token em armazenamento seguro | ^9.2.0 | 9.2.4 |
+| `flutter_local_notifications` | Notificação local (Android) | ^19.0.0 | 19.5.0 |
+| `shared_preferences` | Preferências e cópias locais | ^2.3.0 | ver `pubspec.lock` |
+| `printing` | Visualizar PDF | ^5.13.4 | 5.14.3 |
+| `share_plus` | Compartilhar PDF e DOCX no Android | ^10.1.4 | 10.1.4 |
+| `path_provider` | Pastas do aparelho | ^2.1.5 | ver `pubspec.lock` |
+| `web` | Notificação e download no navegador | ^1.1.1 | 1.1.1 |
+| `flutter_localizations` | Textos do Flutter em português | SDK | SDK |
+| `archive` (override) | Fixado em 4.5.2 por conflito com o `xml` | 4.5.2 | 4.5.2 |
+| `flutter_test`, `integration_test` | Testes | SDK | SDK |
+
+A API usa Node.js, Express, Firebase Admin (Cloud Firestore), JWT (`jsonwebtoken`),
+`multer` (upload), `pdf-parse` e `tesseract.js` (leitura de PDF e OCR). O detalhe
+está no repositório da API.
+
+## Instalação e execução
 
 Requisitos: Flutter instalado (`flutter doctor` sem erros).
 
 ```bash
 flutter pub get
 
-# Android (emulador ou celular)
-flutter run
+# Navegador (porta fixa, útil para manter o login entre execuções)
+flutter run -d edge --web-port=1500
 
-# Navegador
-flutter run -d chrome
+# Android (emulador ou celular com depuração USB)
+flutter run -d <id do dispositivo>     # veja o id com: flutter devices
 ```
-
-Se a pasta `web/` não existir no seu clone, crie com
-`flutter create . --platforms=web`.
 
 APK de release:
 
@@ -121,66 +120,101 @@ flutter build apk --release
 # saída: build/app/outputs/flutter-apk/app-release.apk
 ```
 
-### Endereço do servidor
+No Android 13 ou mais novo, o app pede permissão de notificações na primeira vez que
+um documento é enviado.
 
-Definido em `lib/config.dart` (`apiBaseUrl`), já apontando para o servidor
-publicado, então não é preciso subir nenhum servidor local. Para usar um
-servidor local, veja as opções comentadas no próprio arquivo.
+### Configuração do endereço da API
 
-No Android, o `AndroidManifest.xml` precisa das permissões de internet e de
-notificações (Android 13+):
+O endereço fica em `lib/config.dart` (`apiBaseUrl`) e já aponta para a API publicada,
+então **não é preciso subir nenhum servidor** para executar o app. Para usar uma API
+local, o próprio arquivo traz as opções comentadas (emulador, celular por USB e
+publicada).
 
-```xml
-<uses-permission android:name="android.permission.INTERNET"/>
-<uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
+### Executar a API localmente (opcional)
+
+```bash
+git clone https://github.com/joaopcordeirons/ProvaFacilFANS
+cd ProvaFacilFANS
+npm install
+cp .env.example .env     # preencha os valores (não suba o .env para o Git)
+npm start
 ```
 
-O `android/app/build.gradle.kts` já tem o *core library desugaring* ligado,
-exigido pelo `flutter_local_notifications`.
+O `.env` precisa de `JWT_SECRET`, dos códigos de convite de Direção e Repografia
+(`CODIGO_CONVITE_DIRECAO` e `CODIGO_CONVITE_REPOGRAFIA`) e das credenciais do Firebase
+(`FIREBASE_SERVICE_ACCOUNT_JSON`, ou `FIREBASE_PROJECT_ID`, `FIREBASE_CLIENT_EMAIL` e
+`FIREBASE_PRIVATE_KEY`). `GMAIL_USER` e `GMAIL_APP_PASSWORD` são usados para enviar
+e-mails; sem eles, os links aparecem só no log do servidor.
 
-## Integração com a API
+## Contas de teste (fictícias)
 
-| Tela / botão | Endpoint |
-| --- | --- |
-| Entrar (login) | `POST /api/auth/login` |
-| Entrar (acesso direto, só com `loginAtivo = false`) | `POST /api/auth/entrada-direta` |
-| Cadastre-se | `POST /api/auth/registrar` (+ `GET /api/constantes`) |
-| Esqueci minha senha | `POST /api/auth/esqueci-senha` |
-| Sair | `POST /api/auth/logout` |
-| Perfil: salvar / alterar senha / excluir conta | `PUT /api/auth/perfil`, `POST /api/auth/alterar-senha`, `DELETE /api/auth/conta` |
-| Painéis e Banco de Questões | `GET /api/questoes`, `GET /api/provas` |
-| Nova questão / editar / excluir | `POST`, `PUT`, `DELETE /api/questoes[/:id]` |
-| Salvar rascunho / Enviar para o coordenador | `POST /api/provas/rascunho`, `POST /api/provas/enviar` |
-| Gerar PDF / DOCX | `POST /api/provas/gerar-pdf`, `gerar-docx` |
-| Enviar documento (PDF / imagem) | `POST /api/questoes/extrair-pdf`, `POST /api/questoes/extrair-imagem` (multipart, campo `arquivo`) |
-| Abrir o app com login guardado | `GET /api/auth/me` |
-| Excluir rascunho | `DELETE /api/provas/:id` |
-| Direção: ver PDF / aprovar / reprovar / em análise | `GET /api/provas/:id/previa-pdf`, `PATCH /api/provas/:id/revisao` |
-| Repografia: abrir PDF / marcar impressão | `GET /api/provas/:id/previa-pdf`, `PATCH /api/provas/:id/impressao` |
+| Perfil | E-mail | Senha |
+| --- | --- | --- |
+| Professor | `testelogin@uorak.com` | `Senha@2026` |
+| Direção | `testedirecao@uorak.com` | `Senha@2026` |
+| Repografia | `testerepo@uorak.com` | `Senha@2026` |
 
-A sessão é um token (JWT) devolvido pelo login, guardado em armazenamento
-seguro (`flutter_secure_storage`) e enviado em `Authorization: Bearer <token>`
-em toda requisição. Ao abrir o app, o token guardado é conferido em
-`GET /api/auth/me`; se ainda vale, o app abre direto o painel.
+Ao entrar, marque o perfil da conta. Também é possível criar uma conta de Professor
+pela opção de cadastro (senha com no mínimo 10 caracteres, com maiúscula, minúscula,
+número e caractere especial).
 
-## Estrutura do projeto
+## Testes
+
+```bash
+# Testes unitários (pasta test/)
+flutter test
+
+# Teste de integração (pasta integration_test/), em emulador ou celular Android
+flutter test integration_test/app_test.dart -d <id do dispositivo> \
+  --dart-define=TESTE_EMAIL=<e-mail de uma conta de Professor> \
+  --dart-define=TESTE_SENHA=<senha>
+```
+
+- `test/regras_upload_test.dart`: regras do envio (validação do arquivo, formatação do
+  tamanho, mensagens por código HTTP, extensão e tipo MIME).
+- `test/widget_test.dart`: validação de e-mail e de senha forte.
+- `integration_test/app_test.dart`: login válido, senha incorreta e envio de um
+  documento até o resultado de sucesso, usando a API publicada. O seletor de arquivos
+  nativo é trocado por um seletor falso (`lib/seletor_arquivo.dart`).
+
+A descrição completa dos casos, do ambiente, das evidências e das limitações está em
+[`docs/TESTES.md`](docs/TESTES.md).
+
+## Documentação
+
+- [`docs/API.md`](docs/API.md): endpoints, parâmetros, respostas e tratamento dos códigos.
+- [`docs/TESTES.md`](docs/TESTES.md): documentação de testes.
+
+## Organização das pastas
 
 ```
 lib/
-  main.dart                      Ponto de entrada
-  theme.dart                     Paleta e tema visual
+  main.dart                      Ponto de entrada e tela inicial (restaura o login guardado)
+  config.dart                    Endereço da API, chave do login e limite de upload
+  api.dart                       Cliente HTTP (http e Dio), sessão e tratamento de erros
+  app_state.dart                 Sessão e dados compartilhados entre as telas
+  armazenamento_token.dart       Token em armazenamento seguro
+  regras_upload.dart             Regras do envio de documentos (testáveis sem tela)
+  seletor_arquivo.dart           Seletor de arquivos (substituível nos testes)
+  notificacoes*.dart             Notificação local (Android e navegador)
   models.dart                    Modelos (Usuario, Questao, Prova, Perfil)
-  config.dart                    Endereço do servidor e chave do modo sem login
-  api.dart                       Cliente HTTP, sessão e tratamento de erros
-  app_state.dart                 Sessão e dados compartilhados entre telas
-  arquivos.dart                  Abrir/compartilhar PDF e DOCX
-  arquivos_salvar_io.dart        Android: folha de compartilhamento
-  arquivos_salvar_web.dart       Navegador: download do arquivo
-  validators.dart                Validação dos campos
+  validators.dart                Validação de e-mail e senha
+  preferencias.dart              Preferências e cópias locais
+  arquivos*.dart                 Abrir e compartilhar PDF e DOCX
+  theme.dart                     Paleta e tema visual
   widgets/                       Menu lateral (por perfil) e componentes comuns
   screens/
-    boas_vindas, login, cadastro, recuperar_senha, perfil
-    professor/                   Painel, banco de questões, formulário de questão, montagem de prova
+    login, cadastro, recuperar_senha, perfil, boas_vindas, enviar_documento
+    professor/                   Painel, banco de questões, formulário, montagem e revisão
     direcao/                     Painel e revisão de provas
     repografia/                  Painel e impressão
+test/                            Testes unitários
+integration_test/                Teste de integração
+docs/                            API.md, TESTES.md e evidencias/ (prints)
+android/  web/                   Projetos de cada plataforma
 ```
+
+## Autores
+
+- Pedro Afonso Dias Raposo
+- João Pedro Cordeiro de Oliveira

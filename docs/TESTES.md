@@ -3,7 +3,7 @@
 Trabalho Final de Flutter · Desenvolvimento de Aplicações Móveis e Distribuídas
 
 **Projeto:** ProvaFácil FANS (app Flutter + API Node/Express)
-**Autores:** _(preencher com os nomes dos alunos)_
+**Autores:** Pedro Afonso Dias Raposo e João Pedro Cordeiro de Oliveira
 **Data dos testes manuais já feitos:** 29/11/2026
 
 > Este documento descreve os testes do projeto. As colunas **Obtido** e **Status**
@@ -59,10 +59,10 @@ menu (`menu-<nome do item>`).
 
 | Item | Valor |
 | --- | --- |
-| Flutter / Dart | _(preencher: saída de `flutter --version`)_ |
+| Flutter / Dart | Flutter 3.47.1 (canal stable, revisão 6655482ec0), Dart 3.13.1, DevTools 2.60.0 |
 | Sistema (computador) | Windows (versão 10.0.26100) |
 | Navegador (testes manuais) | Microsoft Edge 158.0.4370.33, com `flutter run -d edge` |
-| Dispositivo Android (teste de integração) | Samsung SM A366E, Android 16 (API 36), conectado por cabo USB com depuração USB ligada (id `RQGL10538JY`) |
+| Dispositivo Android (teste de integração e teste manual CM10) | Samsung SM A366E, Android 16 (API 36), conectado por cabo USB com depuração USB ligada (id `RQGL10538JY`) |
 | API | API própria (Node/Express + Cloud Firestore) publicada na Vercel: `https://prova-facil-fans.vercel.app`. Repositório do servidor: `github.com/joaopcordeirons/ProvaFacilFANS` |
 | Dados de teste | Contas fictícias criadas só para teste. As credenciais do teste de integração são passadas por `--dart-define` e não ficam no código dos testes. |
 
@@ -138,7 +138,7 @@ API real publicada e uma conta de teste de perfil Professor.
 | CM07 | 03 | Manual | Logado, fechar e abrir o app | Abre direto no painel, sem pedir login | _(a preencher)_ | A executar |
 | CM08 | 05, 11 | Manual | Entrar com a conta de Repografia e tentar enviar | Resposta 403 e mensagem de falta de permissão | _(a preencher)_ | A executar |
 | CM09 | 13 | Manual | Sair e abrir o app de novo | Volta ao login; token apagado | _(a preencher)_ | A executar |
-| CM10 | 12 | Manual | Repetir o envio no Android (permissão de notificações e notificação) | Permissão pedida e notificação exibida | _(a preencher)_ | A executar |
+| CM10 | 12 | Manual | Repetir o envio no Android (permissão de notificações e notificação) | Permissão pedida e notificação exibida | Durante o envio de um PDF de 521,3 KB, o Android perguntou "Permitir que o app Prova Fácil envie notificações?" (evidência 7); ao permitir, a notificação "Documento enviado" apareceu no topo da tela, junto com o resultado de sucesso (5 páginas) (evidência 8) | Aprovado |
 | CM11 | 08, 09 | Manual | Enviar um PDF de 3,94 MB (perto do limite de 4 MB) | Resposta 200, sem erro 413 da hospedagem | Enviado com sucesso: "Documento enviado com sucesso (9 página(s))" e texto lido (evidência 5) | Aprovado |
 
 ---
@@ -168,7 +168,7 @@ PS C:\Users\LENOVO\Desktop\Nova pasta\provafacil_fans> flutter test integration_
 03:39 +3: All tests passed!
 ```
 
-### 4.3 Testes manuais (Edge, 29/11/2026)
+### 4.3 Testes manuais no navegador (Edge, 29/11/2026)
 
 1. **Arquivo escolhido, com nome, tamanho e formato** (CM01)
    ![Arquivo selecionado](evidencias/01-arquivo-selecionado.png)
@@ -182,6 +182,13 @@ PS C:\Users\LENOVO\Desktop\Nova pasta\provafacil_fans> flutter test integration_
    ![Envio de 3,94 MB](evidencias/05-envio-3-94mb-sucesso.png)
 6. **Arquivo de 4,21 MB recusado pelo limite** (CM06)
    ![Arquivo acima do limite](evidencias/06-arquivo-acima-do-limite.png)
+
+### 4.4 Teste manual no Android (Samsung SM A366E)
+
+7. **Permissão de notificações pedida pelo Android durante o envio** (CM10)
+   ![Permissão de notificações](evidencias/07-android-permissao-notificacao.png)
+8. **Notificação "Documento enviado" e resultado de sucesso** (CM10)
+   ![Notificação no Android](evidencias/08-android-notificacao-sucesso.png)
 
 ---
 
@@ -207,7 +214,7 @@ _(preencher depois das execuções)_
 | --- | --- |
 | O limite de corpo da hospedagem (Vercel, cerca de 4,5 MB) restringe o tamanho aceito pela API. | O app limita o envio a 4 MB. Um PDF de 3,94 MB foi enviado com sucesso (CM11) e um de 4,21 MB foi bloqueado pelo app antes do envio (CM06). |
 | O seletor de arquivos nativo não pode ser controlado por teste automatizado. | Isolado atrás da interface `SeletorArquivo`; o teste de integração usa um seletor falso. A escolha real de arquivo foi verificada manualmente (CM01). |
-| A exibição da notificação não pode ser conferida por teste automatizado. | Verificada manualmente no Edge (CM04, com print). A verificação no Android está em CM10. |
+| A exibição da notificação não pode ser conferida por teste automatizado. | Verificada manualmente no Edge (CM04) e no Android (CM10), com prints. |
 | O código 401 só ocorre quando o token expira (12 horas). | O tratamento está no código (`lib/api.dart`, `_erroDeDados`) e a tradução da mensagem é coberta por teste unitário (CT20). A expiração em si não foi simulada. |
 | O teste de integração depende da API publicada e de uma conta de teste existente. | Conta fictícia dedicada, dados controlados e credenciais fora do código, passadas por `--dart-define`. Se a API estiver fora do ar, o teste falha. |
 | O arquivo enviado não é guardado pelo servidor: ele lê o texto e devolve. | Comportamento esperado do servidor (`extrair-pdf` e `extrair-imagem`); o teste confere a resposta, não o armazenamento. |
