@@ -60,9 +60,9 @@ menu (`menu-<nome do item>`).
 | Item | Valor |
 | --- | --- |
 | Flutter / Dart | _(preencher: saída de `flutter --version`)_ |
-| Sistema | Windows |
-| Navegador (testes manuais) | Microsoft Edge, com `flutter run -d edge` |
-| Dispositivo Android (testes manuais e de integração) | _(preencher: emulador ou aparelho usado)_ |
+| Sistema (computador) | Windows (versão 10.0.26100) |
+| Navegador (testes manuais) | Microsoft Edge 158.0.4370.33, com `flutter run -d edge` |
+| Dispositivo Android (teste de integração) | Samsung SM A366E, Android 16 (API 36), conectado por cabo USB com depuração USB ligada (id `RQGL10538JY`) |
 | API | API própria (Node/Express + Cloud Firestore) publicada na Vercel: `https://prova-facil-fans.vercel.app`. Repositório do servidor: `github.com/joaopcordeirons/ProvaFacilFANS` |
 | Dados de teste | Contas fictícias criadas só para teste. As credenciais do teste de integração são passadas por `--dart-define` e não ficam no código dos testes. |
 
@@ -116,14 +116,14 @@ Arquivos: `test/widget_test.dart` e `test/regras_upload_test.dart`.
 
 ### 3.2 Testes de integração (`integration_test/app_test.dart`)
 
-> O arquivo do teste de integração ainda será escrito. Os casos abaixo são os
-> planejados; a tabela deve ser conferida depois da execução.
+Arquivo: `integration_test/app_test.dart`. Executado no Samsung SM A366E, com a
+API real publicada e uma conta de teste de perfil Professor.
 
 | ID | Req. | Tipo | Descrição | Resultado esperado | Obtido | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| CI01 | 01, 02, 04, 05 | Integração | Abrir o app, tocar em Começar, entrar com a conta de teste válida | Área restrita exibida (saudação "Olá, ..." no painel) | _(a preencher)_ | A executar |
-| CI02 | 01, 02, 11 | Integração | Entrar com senha incorreta | Mensagem de erro no login; área restrita não é exibida | _(a preencher)_ | A executar |
-| CI03 | 06 a 11 | Integração | Logado, abrir Enviar documento, escolher o arquivo (seletor falso) e enviar | Nome e tamanho exibidos; resposta 200; resultado de sucesso na tela | _(a preencher)_ | A executar |
+| CI01 | 01, 02, 04, 05 | Integração | Abrir o app, tocar em Começar, entrar com a conta de teste válida | Área restrita exibida (saudação "Olá, ..." no painel) | Passou | Aprovado |
+| CI02 | 01, 02, 11 | Integração | Entrar com senha incorreta | Mensagem de erro no login; área restrita não é exibida | Passou | Aprovado |
+| CI03 | 06 a 11 | Integração | Logado, abrir Enviar documento, escolher o arquivo (seletor falso) e enviar | Nome e tamanho exibidos; resposta 200; resultado de sucesso na tela | Passou | Aprovado |
 
 ### 3.3 Testes manuais
 
@@ -156,10 +156,16 @@ PS C:\Users\LENOVO\Desktop\Nova pasta\provafacil_fans> flutter test
 
 ### 4.2 Teste de integração
 
-Comando: `flutter test integration_test/app_test.dart --dart-define=TESTE_EMAIL=<e-mail> --dart-define=TESTE_SENHA=<senha>`
+Comando (a senha da conta de teste foi omitida): `flutter test integration_test/app_test.dart -d RQGL10538JY --dart-define=TESTE_EMAIL=<e-mail> --dart-define=TESTE_SENHA=<senha>`
 
 ```text
-(colar aqui a saída completa do terminal)
+PS C:\Users\LENOVO\Desktop\Nova pasta\provafacil_fans> flutter test integration_test/app_test.dart -d RQGL10538JY --dart-define=TESTE_EMAIL=<e-mail> --dart-define=TESTE_SENHA=<senha>
+(aviso sobre plugins que usam o Kotlin Gradle Plugin omitido)
+√ Built build\app\outputs\flutter-apk\app-debug.apk
+02:58 +0: Fluxo principal CI01: login com credenciais válidas mostra a área restrita
+03:13 +1: Fluxo principal CI02: senha incorreta mostra erro e não abre a área restrita
+03:20 +2: Fluxo principal CI03: envia um documento e mostra o resultado de sucesso
+03:39 +3: All tests passed!
 ```
 
 ### 4.3 Testes manuais (Edge, 29/11/2026)
@@ -184,9 +190,14 @@ Comando: `flutter test integration_test/app_test.dart --dart-define=TESTE_EMAIL=
 _(preencher depois das execuções)_
 
 - Testes unitários: 30 de 30 passaram.
-- Teste de integração: ___ de 3 passaram.
+- Teste de integração: 3 de 3 passaram.
 - Testes manuais: ___ de 11 aprovados.
-- Falhas encontradas e como foram corrigidas: _(preencher; se não houve falhas, escrever "nenhuma")_.
+- Falhas encontradas e como foram corrigidas: nas primeiras execuções do teste de
+  integração, o Flutter avisou que o toque no botão "Entrar" não acertava o botão
+  (a tela ainda estava em transição de página e o teclado do aparelho, aberto,
+  encolhia a área de toque). O problema estava no teste, e não no aplicativo: o
+  teste passou a esperar o fim da transição, rolar até o botão e fechar o teclado
+  antes de tocar. Os resultados esperados não foram alterados.
 
 ---
 
