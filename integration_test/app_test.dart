@@ -64,6 +64,10 @@ class _SeletorFalso implements SeletorArquivo {
 
 /// Espera, com limite de tempo, até o componente aparecer. Não usa
 /// `pumpAndSettle` porque as animações de carregamento nunca "assentam".
+///
+/// Depois que o componente aparece, espera mais um pouco: a tela ainda pode
+/// estar em transição (animação de troca de página) e, nesse momento, um toque
+/// não acerta o botão.
 Future<void> _esperar(
   WidgetTester tester,
   Finder alvo, {
@@ -72,9 +76,21 @@ Future<void> _esperar(
   final fim = DateTime.now().add(limite);
   while (DateTime.now().isBefore(fim)) {
     await tester.pump(const Duration(milliseconds: 250));
-    if (alvo.evaluate().isNotEmpty) return;
+    if (alvo.evaluate().isNotEmpty) {
+      await tester.pump(const Duration(milliseconds: 900));
+      return;
+    }
   }
   fail('O componente não apareceu em ${limite.inSeconds} s: $alvo');
+}
+
+/// Toca no componente depois de garantir que ele está visível na tela (o
+/// botão pode ficar abaixo da dobra, dentro de uma rolagem).
+Future<void> _tocar(WidgetTester tester, Finder alvo) async {
+  await tester.ensureVisible(alvo);
+  await tester.pump(const Duration(milliseconds: 300));
+  await tester.tap(alvo);
+  await tester.pump(const Duration(milliseconds: 300));
 }
 
 /// Abre o app sem nenhuma sessão guardada (começa sempre na tela de boas-vindas).
@@ -91,12 +107,15 @@ Future<void> _preencherLoginEEntrar(
   WidgetTester tester, {
   required String senha,
 }) async {
-  await tester.tap(find.byKey(const Key('botao-comecar')));
+  await _tocar(tester, find.byKey(const Key('botao-comecar')));
   await _esperar(tester, find.byKey(const Key('campo-email')));
   await tester.enterText(find.byKey(const Key('campo-email')), _email);
   await tester.enterText(find.byKey(const Key('campo-senha')), senha);
-  await tester.pump(const Duration(milliseconds: 300));
-  await tester.tap(find.byKey(const Key('botao-entrar')));
+  // Fecha o teclado do aparelho: aberto, ele encolhe a tela e o botão Entrar
+  // fica fora da área em que o toque é aceito.
+  FocusManager.instance.primaryFocus?.unfocus();
+  await tester.pump(const Duration(seconds: 1));
+  await _tocar(tester, find.byKey(const Key('botao-entrar')));
 }
 
 void main() {
@@ -149,19 +168,19 @@ void main() {
       await _esperar(tester, find.byKey(const Key('painel-saudacao')));
 
       // Menu lateral → Enviar documento
-      await tester.tap(find.byType(DrawerButton));
+      await _tocar(tester, find.byType(DrawerButton));
       await _esperar(tester, find.byKey(const Key('menu-Enviar documento')));
-      await tester.tap(find.byKey(const Key('menu-Enviar documento')));
+      await _tocar(tester, find.byKey(const Key('menu-Enviar documento')));
       await _esperar(tester, find.byKey(const Key('botao-selecionar-arquivo')));
 
       // Escolhe o arquivo (seletor falso) e confere nome e tamanho.
-      await tester.tap(find.byKey(const Key('botao-selecionar-arquivo')));
+      await _tocar(tester, find.byKey(const Key('botao-selecionar-arquivo')));
       await _esperar(tester, find.byKey(const Key('cartao-arquivo')));
       expect(find.text('documento-teste.pdf'), findsOneWidget);
       expect(find.textContaining('Tamanho:'), findsOneWidget);
 
       // Envia para a API real e espera a resposta 200.
-      await tester.tap(find.byKey(const Key('botao-enviar-documento')));
+      await _tocar(tester, find.byKey(const Key('botao-enviar-documento')));
       await _esperar(
         tester,
         find.byKey(const Key('resultado-envio')),
