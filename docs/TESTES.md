@@ -83,36 +83,36 @@ Arquivos: `test/widget_test.dart` e `test/regras_upload_test.dart`.
 
 | ID | Req. | Tipo | Descrição | Resultado esperado | Obtido | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| CT01 | 01 | Unitário | `validarEmail` com e-mail válido (`prof@fans.edu.br`) | Aceito (sem erro) | _(a preencher)_ | A executar |
-| CT02 | 01 | Unitário | `validarEmail` com e-mail inválido ou vazio (`prof@`, `sem-arroba.com`, vazio) | Mensagem de erro | _(a preencher)_ | A executar |
-| CT03 | — | Unitário | `validarSenhaForte` com senha forte (`Senha#Forte123`) | Aceita | _(a preencher)_ | A executar |
-| CT04 | — | Unitário | `validarSenhaForte` com senha curta ou sem os requisitos | Recusada, com a lista do que falta | _(a preencher)_ | A executar |
-| CT05 | 08 | Unitário | Validar arquivo PDF de 1 MB | Arquivo aceito | _(a preencher)_ | A executar |
-| CT06 | 08 | Unitário | Validar arquivo exatamente no limite (4 MB) | Arquivo aceito | _(a preencher)_ | A executar |
-| CT07 | 08 | Unitário | Validar arquivo 1 byte acima do limite | Envio bloqueado com mensagem de limite | _(a preencher)_ | A executar |
-| CT08 | 06, 08 | Unitário | Validar `FOTO.JPG` (extensão em maiúsculas) | Arquivo aceito | _(a preencher)_ | A executar |
-| CT09 | 06, 08 | Unitário | Validar `prova.docx` | Recusado: "Formato não aceito" | _(a preencher)_ | A executar |
-| CT10 | 06, 08 | Unitário | Validar nome sem extensão | Recusado | _(a preencher)_ | A executar |
-| CT11 | 08 | Unitário | Validar arquivo de 0 bytes | Recusado: arquivo vazio | _(a preencher)_ | A executar |
-| CT12 | 08 | Unitário | Validar com limite informado (2000 e 2001 bytes, limite 2000) | 2000 aceito, 2001 recusado | _(a preencher)_ | A executar |
-| CT13 | 07 | Unitário | Formatar 0 bytes | `0 B` | _(a preencher)_ | A executar |
-| CT14 | 07 | Unitário | Formatar 1023 bytes (limite entre B e KB) | `1023 B` | _(a preencher)_ | A executar |
-| CT15 | 07 | Unitário | Formatar 1024 bytes | `1,0 KB` | _(a preencher)_ | A executar |
-| CT16 | 07 | Unitário | Formatar 1536 bytes | `1,5 KB` | _(a preencher)_ | A executar |
-| CT17 | 07 | Unitário | Formatar 1 MB exato | `1,00 MB` | _(a preencher)_ | A executar |
-| CT18 | 07 | Unitário | Formatar o limite de 4 MB | `4,00 MB` | _(a preencher)_ | A executar |
-| CT19 | 11 | Unitário | Mensagem para o código 200 | "Documento enviado com sucesso." | _(a preencher)_ | A executar |
-| CT20 | 11 | Unitário | Mensagem para o código 401 | Cita o 401 e pede novo login | _(a preencher)_ | A executar |
-| CT21 | 11 | Unitário | Mensagem para o código 403 com texto da API | Informa falta de permissão e inclui o texto da API | _(a preencher)_ | A executar |
-| CT22 | 11 | Unitário | Mensagem para o código 403 sem texto da API | Texto exato, sem espaço sobrando | _(a preencher)_ | A executar |
-| CT23 | 11 | Unitário | Mensagem para o código 413 | Informa arquivo grande demais | _(a preencher)_ | A executar |
-| CT24 | 11 | Unitário | Mensagem para o código 400 com texto da API | Usa o texto da API | _(a preencher)_ | A executar |
-| CT25 | 11 | Unitário | Mensagem para o código 500 sem texto da API | "Erro 500 ao falar com o servidor." | _(a preencher)_ | A executar |
-| CT26 | 11 | Unitário | Mensagem sem código (falha de rede) | "Não foi possível falar com o servidor." | _(a preencher)_ | A executar |
-| CT27 | 06 | Unitário | Extensão de `Prova Final.PDF` | `pdf` | _(a preencher)_ | A executar |
-| CT28 | 06 | Unitário | Extensão de `foto.final.png` (vários pontos) | `png` | _(a preencher)_ | A executar |
-| CT29 | 06 | Unitário | Extensão de nome sem ponto | Texto vazio | _(a preencher)_ | A executar |
-| CT30 | 06, 09 | Unitário | Tipo MIME de pdf, png e jpg | `application/pdf`, `image/png`, `image/jpeg` | _(a preencher)_ | A executar |
+| CT01 | 01 | Unitário | `validarEmail` com e-mail válido (`prof@fans.edu.br`) | Aceito (sem erro) | Passou | Aprovado |
+| CT02 | 01 | Unitário | `validarEmail` com e-mail inválido ou vazio (`prof@`, `sem-arroba.com`, vazio) | Mensagem de erro | Passou | Aprovado |
+| CT03 | — | Unitário | `validarSenhaForte` com senha forte (`Senha#Forte123`) | Aceita | Passou | Aprovado |
+| CT04 | — | Unitário | `validarSenhaForte` com senha curta ou sem os requisitos | Recusada (mensagem de erro) | Passou | Aprovado |
+| CT05 | 08 | Unitário | Validar arquivo PDF de 1 MB | Arquivo aceito | Passou | Aprovado |
+| CT06 | 08 | Unitário | Validar arquivo exatamente no limite (4 MB) | Arquivo aceito | Passou | Aprovado |
+| CT07 | 08 | Unitário | Validar arquivo 1 byte acima do limite | Envio bloqueado com mensagem de limite | Passou | Aprovado |
+| CT08 | 06, 08 | Unitário | Validar `FOTO.JPG` (extensão em maiúsculas) | Arquivo aceito | Passou | Aprovado |
+| CT09 | 06, 08 | Unitário | Validar `prova.docx` | Recusado: "Formato não aceito" | Passou | Aprovado |
+| CT10 | 06, 08 | Unitário | Validar nome sem extensão | Recusado | Passou | Aprovado |
+| CT11 | 08 | Unitário | Validar arquivo de 0 bytes | Recusado: arquivo vazio | Passou | Aprovado |
+| CT12 | 08 | Unitário | Validar com limite informado (2000 e 2001 bytes, limite 2000) | 2000 aceito, 2001 recusado | Passou | Aprovado |
+| CT13 | 07 | Unitário | Formatar 0 bytes | `0 B` | Passou | Aprovado |
+| CT14 | 07 | Unitário | Formatar 1023 bytes (limite entre B e KB) | `1023 B` | Passou | Aprovado |
+| CT15 | 07 | Unitário | Formatar 1024 bytes | `1,0 KB` | Passou | Aprovado |
+| CT16 | 07 | Unitário | Formatar 1536 bytes | `1,5 KB` | Passou | Aprovado |
+| CT17 | 07 | Unitário | Formatar 1 MB exato | `1,00 MB` | Passou | Aprovado |
+| CT18 | 07 | Unitário | Formatar o limite de 4 MB | `4,00 MB` | Passou | Aprovado |
+| CT19 | 11 | Unitário | Mensagem para o código 200 | "Documento enviado com sucesso." | Passou | Aprovado |
+| CT20 | 11 | Unitário | Mensagem para o código 401 | Cita o 401 e pede novo login | Passou | Aprovado |
+| CT21 | 11 | Unitário | Mensagem para o código 403 com texto da API | Informa falta de permissão e inclui o texto da API | Passou | Aprovado |
+| CT22 | 11 | Unitário | Mensagem para o código 403 sem texto da API | Texto exato, sem espaço sobrando | Passou | Aprovado |
+| CT23 | 11 | Unitário | Mensagem para o código 413 | Informa arquivo grande demais | Passou | Aprovado |
+| CT24 | 11 | Unitário | Mensagem para o código 400 com texto da API | Usa o texto da API | Passou | Aprovado |
+| CT25 | 11 | Unitário | Mensagem para o código 500 sem texto da API | "Erro 500 ao falar com o servidor." | Passou | Aprovado |
+| CT26 | 11 | Unitário | Mensagem sem código (falha de rede) | "Não foi possível falar com o servidor." | Passou | Aprovado |
+| CT27 | 06 | Unitário | Extensão de `Prova Final.PDF` | `pdf` | Passou | Aprovado |
+| CT28 | 06 | Unitário | Extensão de `foto.final.png` (vários pontos) | `png` | Passou | Aprovado |
+| CT29 | 06 | Unitário | Extensão de nome sem ponto | Texto vazio | Passou | Aprovado |
+| CT30 | 06, 09 | Unitário | Tipo MIME de pdf, png e jpg | `application/pdf`, `image/png`, `image/jpeg` | Passou | Aprovado |
 
 ### 3.2 Testes de integração (`integration_test/app_test.dart`)
 
@@ -147,10 +147,11 @@ Arquivos: `test/widget_test.dart` e `test/regras_upload_test.dart`.
 
 ### 4.1 Testes unitários
 
-Comando: `flutter test`
+Comando: `flutter test` (executado em 29/11/2026)
 
 ```text
-(colar aqui a saída completa do terminal)
+PS C:\Users\LENOVO\Desktop\Nova pasta\provafacil_fans> flutter test
+00:12 +30: All tests passed!
 ```
 
 ### 4.2 Teste de integração
@@ -182,7 +183,7 @@ Comando: `flutter test integration_test/app_test.dart --dart-define=TESTE_EMAIL=
 
 _(preencher depois das execuções)_
 
-- Testes unitários: ___ de 30 passaram.
+- Testes unitários: 30 de 30 passaram.
 - Teste de integração: ___ de 3 passaram.
 - Testes manuais: ___ de 11 aprovados.
 - Falhas encontradas e como foram corrigidas: _(preencher; se não houve falhas, escrever "nenhuma")_.
