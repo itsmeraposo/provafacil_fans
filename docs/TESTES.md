@@ -7,8 +7,7 @@ Trabalho Final de Flutter · Desenvolvimento de Aplicações Móveis e Distribu�
 **Data dos testes manuais já feitos:** 29/11/2026
 
 > Este documento descreve os testes do projeto. As colunas **Obtido** e **Status**
-> dos testes automatizados são preenchidas com o resultado real da execução
-> (seção 4). Itens marcados como _(a preencher)_ ainda não foram executados.
+> registram o resultado real de cada execução, com as evidências na seção 4.
 
 ---
 
@@ -133,11 +132,11 @@ API real publicada e uma conta de teste de perfil Professor.
 | CM02 | 09, 10 | Manual | Enviar o PDF | Barra de progresso e texto de espera pelo servidor | Barra exibida e "Enviado. Aguardando o servidor ler o documento..." (evidência 2) | Aprovado |
 | CM03 | 09, 11 | Manual | Receber a resposta 200 | Texto lido do PDF, número de páginas e aviso de sucesso | "Documento enviado com sucesso (5 página(s))", texto lido e aviso na parte de baixo (evidência 3) | Aprovado |
 | CM04 | 12 | Manual | Permitir as notificações do navegador e enviar de novo | Notificação "Documento enviado" com o nome do arquivo | Notificação exibida no canto da tela logo após o envio (evidência 4) | Aprovado |
-| CM05 | 08 | Manual | Tocar em Enviar sem arquivo | "Selecione um arquivo antes de enviar." | _(a preencher)_ | A executar |
+| CM05 | 08 | Manual | Tocar em Enviar sem arquivo | "Selecione um arquivo antes de enviar." | No Android, ao tocar em Enviar documento sem escolher arquivo, o app exibiu "Selecione um arquivo antes de enviar." e não enviou nada (evidência 9) | Aprovado |
 | CM06 | 08 | Manual | Escolher arquivo maior que 4 MB | Mensagem de limite exibida | Ao escolher um PDF de 4,21 MB, o app exibiu "O arquivo (4,21 MB) ultrapassa o limite de 4,00 MB. Escolha um arquivo menor." (evidência 6) | Aprovado |
-| CM07 | 03 | Manual | Logado, fechar e abrir o app | Abre direto no painel, sem pedir login | _(a preencher)_ | A executar |
-| CM08 | 05, 11 | Manual | Entrar com a conta de Repografia e tentar enviar | Resposta 403 e mensagem de falta de permissão | _(a preencher)_ | A executar |
-| CM09 | 13 | Manual | Sair e abrir o app de novo | Volta ao login; token apagado | _(a preencher)_ | A executar |
+| CM07 | 03 | Manual | Logado, fechar e abrir o app | Abre direto no painel, sem pedir login | Ao reabrir o app no Android, apareceu a tela de carregamento (evidência 11) e, em seguida, o Painel do professor, sem pedir e-mail e senha (evidência 12) | Aprovado |
+| CM08 | 05, 11 | Manual | Entrar com a conta de Repografia e tentar enviar | Resposta 403 e mensagem de falta de permissão | No Android, com a conta de Repografia, o envio foi recusado: "Seu perfil não tem permissão para enviar documentos (403). Repografia não tem acesso ao banco de questões." (evidência 10) | Aprovado |
+| CM09 | 13 | Manual | Sair pelo menu e, depois, fechar e abrir o app de novo | Ao sair, volta ao login; ao reabrir, o painel não abre sozinho (token apagado) | Ao tocar em Sair, o app voltou à tela de login (evidência 13). Depois de fechar e abrir o app, ele mostrou as boas-vindas, que levam ao login, e não o painel (evidência 14) | Aprovado |
 | CM10 | 12 | Manual | Repetir o envio no Android (permissão de notificações e notificação) | Permissão pedida e notificação exibida | Durante o envio de um PDF de 521,3 KB, o Android perguntou "Permitir que o app Prova Fácil envie notificações?" (evidência 7); ao permitir, a notificação "Documento enviado" apareceu no topo da tela, junto com o resultado de sucesso (5 páginas) (evidência 8) | Aprovado |
 | CM11 | 08, 09 | Manual | Enviar um PDF de 3,94 MB (perto do limite de 4 MB) | Resposta 200, sem erro 413 da hospedagem | Enviado com sucesso: "Documento enviado com sucesso (9 página(s))" e texto lido (evidência 5) | Aprovado |
 
@@ -189,16 +188,28 @@ PS C:\Users\LENOVO\Desktop\Nova pasta\provafacil_fans> flutter test integration_
    ![Permissão de notificações](evidencias/07-android-permissao-notificacao.png)
 8. **Notificação "Documento enviado" e resultado de sucesso** (CM10)
    ![Notificação no Android](evidencias/08-android-notificacao-sucesso.png)
+9. **Envio sem arquivo escolhido** (CM05)
+   ![Envio sem arquivo](evidencias/09-android-enviar-sem-arquivo.png)
+10. **Resposta 403 com a conta de Repografia** (CM08)
+   ![Resposta 403 da Repografia](evidencias/10-android-403-repografia.png)
+11. **Reabertura do app: tela de carregamento enquanto o token guardado é conferido** (CM07)
+   ![Carregando ao reabrir](evidencias/11-android-reabrir-carregando.png)
+12. **Reabertura do app: painel aberto direto, sem pedir login** (CM07)
+   ![Painel após reabrir](evidencias/12-android-reabrir-painel.png)
+13. **Logout: depois de tocar em Sair, o app volta à tela de login** (CM09)
+   ![Login após sair](evidencias/13-android-sair-login.png)
+14. **Depois de sair e reabrir o app: boas-vindas, sem abrir o painel** (CM09)
+   ![Boas-vindas após reabrir](evidencias/14-android-reabrir-boas-vindas.png)
 
 ---
 
 ## 5. Resultados
 
-_(preencher depois das execuções)_
+Resultados das execuções de 29/11/2026:
 
 - Testes unitários: 30 de 30 passaram.
 - Teste de integração: 3 de 3 passaram.
-- Testes manuais: ___ de 11 aprovados.
+- Testes manuais: 11 de 11 aprovados.
 - Falhas encontradas e como foram corrigidas: nas primeiras execuções do teste de
   integração, o Flutter avisou que o toque no botão "Entrar" não acertava o botão
   (a tela ainda estava em transição de página e o teclado do aparelho, aberto,
