@@ -25,6 +25,12 @@ const bool loginAtivo = true;
 
 /// Mesma chave configurada em `SEM_LOGIN_CHAVE` no servidor. Só vale no modo
 /// sem login; é uma chave de teste, não publique o app com ela.
+///
+/// ATENÇÃO: o modo sem login está DESLIGADO. A rota `/api/auth/entrada-direta`
+/// da API na Vercel só funciona com `SEM_LOGIN=true` no servidor, e essa
+/// opção está desligada: a rota responde 404 e esta chave não dá acesso a
+/// nada. O aplicativo só funciona com e-mail e senha (`loginAtivo = true`),
+/// e a chave fica aqui apenas por causa do modo de desenvolvimento acima.
 const String semLoginChave = '315dcf8e98fb0e80faca8d187e94fe9044ecf5b9fadc00d1';
 
 /// Tamanho máximo de um documento enviado (item 08 da Etapa 3). O servidor
